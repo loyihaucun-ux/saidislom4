@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ultimate Car Parking Simulator 3D</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- 3D WebGL Canvas Container -->
+    <div id="game-container"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="screen active">
+        <div class="loader-box">
+            <h1 class="game-logo">ULTIMATE PARKING <span>3D</span></h1>
+            <div class="progress-bar"><div id="load-progress" class="progress-fill"></div></div>
+            <p id="load-text" data-i18n="loading">Loading 3D Engine & Assets...</p>
+        </div>
+    </div>
+
+    <!-- Main Menu Screen -->
+    <div id="main-menu" class="screen">
+        <div class="top-bar">
+            <div class="player-badge">
+                <div class="level-circle" id="menu-level">1</div>
+                <div class="xp-info">
+                    <span class="player-rank" id="menu-rank">Rookie Driver</span>
+                    <div class="xp-bar"><div id="menu-xp-fill" class="xp-fill"></div></div>
+                </div>
+            </div>
+            <div class="currency-group">
+                <div class="stat-pill money-pill">💰 $<span id="menu-money">5000</span></div>
+                <button id="btn-daily" class="icon-btn" title="Daily Challenge">🎁 <span data-i18n="daily">Daily</span></button>
+                <button id="btn-achievements" class="icon-btn" title="Achievements">🏆</button>
+                <button id="btn-lang-toggle" class="lang-btn">UZ / EN</button>
+            </div>
+        </div>
+
+        <div class="menu-center">
+            <h1 class="main-title">ULTIMATE CAR PARKING <span>3D</span></h1>
+            <p class="subtitle" data-i18n="subtitle">AAA Driving & Precision Parking Simulation</p>
+            
+            <div class="menu-buttons">
+                <button id="btn-play" class="btn-primary pulse">▶ <span data-i18n="play">PLAY</span></button>
+                <div class="menu-grid">
+                    <button id="btn-garage" class="btn-secondary">🚗 <span data-i18n="garage">GARAGE</span></button>
+                    <button id="btn-missions" class="btn-secondary">🎯 <span data-i18n="missions">MISSIONS</span></button>
+                    <button id="btn-maps" class="btn-secondary">🗺️ <span data-i18n="maps">MAPS</span></button>
+                    <button id="btn-settings" class="btn-secondary">⚙️ <span data-i18n="settings">SETTINGS</span></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="selected-car-banner">
+            <span data-i18n="active_car">Active Vehicle:</span> <strong id="menu-car-name">Apex Urban S1</strong>
+        </div>
+    </div>
+
+    <!-- Garage Screen -->
+    <div id="garage-screen" class="screen overlay-screen">
+        <div class="panel-header">
+            <button class="btn-back" data-target="main-menu">← <span data-i18n="back">BACK</span></button>
+            <h2 data-i18n="garage_title">GARAGE & TUNING</h2>
+            <div class="stat-pill money-pill">💰 $<span id="garage-money">5000</span></div>
+        </div>
+
+        <div class="garage-layout">
+            <div class="car-selector-panel">
+                <div class="car-nav">
+                    <button id="prev-car" class="nav-arrow">◀</button>
+                    <div class="car-title-box">
+                        <h3 id="garage-car-name">Apex Urban S1</h3>
+                        <span id="garage-car-class" class="badge">Compact Sedan</span>
+                    </div>
+                    <button id="next-car" class="nav-arrow">▶</button>
+                </div>
+
+                <div class="car-stats">
+                    <div class="stat-row">
+                        <span data-i18n="top_speed">Top Speed</span>
+                        <div class="stat-bar"><div id="stat-speed" style="width: 60%"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span data-i18n="acceleration">Acceleration</span>
+                        <div class="stat-bar"><div id="stat-accel" style="width: 65%"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span data-i18n="handling">Handling</span>
+                        <div class="stat-bar"><div id="stat-handling" style="width: 75%"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <span data-i18n="braking">Braking</span>
+                        <div class="stat-bar"><div id="stat-braking" style="width: 70%"></div></div>
+                    </div>
+                </div>
+
+                <div class="car-action-box">
+                    <button id="btn-select-buy-car" class="btn-primary">SELECT</button>
+                </div>
+            </div>
+
+            <div class="customization-panel">
+                <h4 data-i18n="paint_color">Paint Color</h4>
+                <div class="color-swatches" id="color-swatches"></div>
+
+                <h4 data-i18n="wheel_style">Wheel Rim Style</h4>
+                <div class="rim-options" id="rim-options">
+                    <button class="rim-btn active" data-rim="0">Stock Alloy</button>
+                    <button class="rim-btn" data-rim="1">Sport Spoke ($300)</button>
+                    <button class="rim-btn" data-rim="2">Gold Forged ($600)</button>
+                </div>
+
+                <h4 data-i18n="upgrades">Performance Upgrades</h4>
+                <div class="upgrades-grid">
+                    <div class="upgrade-card">
+                        <div>
+                            <strong data-i18n="upg_engine">Engine</strong>
+                            <span id="lvl-engine">Lv. 1/5</span>
+                        </div>
+                        <button class="btn-upgrade" data-stat="engine">$400</button>
+                    </div>
+                    <div class="upgrade-card">
+                        <div>
+                            <strong data-i18n="upg_brakes">Brakes</strong>
+                            <span id="lvl-brakes">Lv. 1/5</span>
+                        </div>
+                        <button class="btn-upgrade" data-stat="brakes">$350</button>
+                    </div>
+                    <div class="upgrade-card">
+                        <div>
+                            <strong data-i18n="upg_handling">Handling</strong>
+                            <span id="lvl-handling">Lv. 1/5</span>
+                        </div>
+                        <button class="btn-upgrade" data-stat="handling">$350</button>
+                    </div>
+                    <div class="upgrade-card">
+                        <div>
+                            <strong data-i18n="upg_suspension">Suspension</strong>
+                            <span id="lvl-suspension">Lv. 1/5</span>
+                        </div>
+                        <button class="btn-upgrade" data-stat="suspension">$300</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Missions Screen -->
+    <div id="missions-screen" class="screen overlay-screen">
+        <div class="panel-header">
+            <button class="btn-back" data-target="main-menu">← <span data-i18n="back">BACK</span></button>
+            <h2 data-i18n="select_mission">SELECT MISSION (22 LEVELS)</h2>
+            <div class="stat-pill">⭐ <span id="total-stars">0</span> / 66</div>
+        </div>
+        <div class="missions-grid" id="missions-grid"></div>
+    </div>
+
+    <!-- Maps Screen -->
+    <div id="maps-screen" class="screen overlay-screen">
+        <div class="panel-header">
+            <button class="btn-back" data-target="main-menu">← <span data-i18n="back">BACK</span></button>
+            <h2 data-i18n="select_map">SELECT ENVIRONMENT</h2>
+            <div class="stat-pill money-pill">💰 $<span id="maps-money">5000</span></div>
+        </div>
+        <div class="maps-container" id="maps-container"></div>
+    </div>
+
+    <!-- Settings Screen -->
+    <div id="settings-screen" class="screen overlay-screen">
+        <div class="panel-header">
+            <button class="btn-back" data-target="main-menu">← <span data-i18n="back">BACK</span></button>
+            <h2 data-i18n="settings_title">SETTINGS</h2>
+            <div></div>
+        </div>
+        <div class="settings-box">
+            <div class="setting-item">
+                <label data-i18n="language">Language / Til</label>
+                <select id="setting-lang">
+                    <option value="en">English</option>
+                    <option value="uz">O'zbekcha</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="graphics">Graphics Quality</label>
+                <select id="setting-graphics">
+                    <option value="low">Low (High FPS)</option>
+                    <option value="medium" selected>Medium (Balanced)</option>
+                    <option value="high">High (Shadows & Reflections)</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="day_night">Environment Time</label>
+                <select id="setting-time">
+                    <option value="day">Daylight</option>
+                    <option value="sunset">Golden Sunset</option>
+                    <option value="night">Night Mode</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label data-i18n="sfx_vol">Sound Effects Volume</label>
+                <input type="range" id="setting-sfx" min="0" max="1" step="0.1" value="0.7">
+            </div>
+            <div class="setting-item">
+                <label data-i18n="music_vol">Background Music Volume</label>
+                <input type="range" id="setting-music" min="0" max="1" step="0.1" value="0.4">
+            </div>
+            <div class="setting-item">
+                <label data-i18n="controls_mode">Touch Controls (Mobile/Tablet)</label>
+                <select id="setting-touch">
+                    <option value="auto">Auto Detect</option>
+                    <option value="on">Always Show</option>
+                    <option value="off">Hidden (Keyboard)</option>
+                </select>
+            </div>
+            <button id="btn-reset-save" class="btn-danger" data-i18n="reset_progress">Reset All Progress</button>
+        </div>
+    </div>
+
+    <!-- Daily & Achievements Modal -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal Title</h3>
+                <button id="btn-close-modal" class="close-btn">✕</button>
+            </div>
+            <div id="modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div id="game-hud" class="screen">
+        <!-- Top HUD -->
+        <div class="hud-top">
+            <div class="hud-left">
+                <button id="btn-pause" class="hud-btn">⏸</button>
+                <button id="btn-camera" class="hud-btn">🎥 <span id="cam-label">Chase</span></button>
+                <button id="btn-reset-car" class="hud-btn" title="Reset Position">🔄</button>
+                <button id="btn-headlights" class="hud-btn" title="Toggle Headlights">💡</button>
+            </div>
+
+            <div class="mission-banner">
+                <div class="mission-title" id="hud-mission-title">Mission 1: Basic Forward Park</div>
+                <div class="mission-desc" id="hud-mission-desc">Drive into the green glowing bay and stop completely.</div>
+                <div class="parking-progress-wrap" id="parking-progress-wrap">
+                    <div id="parking-progress-bar" class="parking-progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="hud-right">
+                <div class="hud-stat">⏱️ <span id="hud-timer">01:30</span></div>
+                <div class="hud-stat damage-stat">🛡️ <span id="hud-hits">0</span>/3</div>
+                <div class="hud-stat">💰 $<span id="hud-money">5000</span></div>
+            </div>
+        </div>
+
+        <!-- Collision / Notification Toast -->
+        <div id="hud-toast" class="hud-toast hidden">⚠️ Collision! -50 Bonus</div>
+
+        <!-- Cockpit / Rearview Mirror Overlay -->
+        <div id="parking-sensor-bar" class="sensor-bar">
+            <span class="sensor-label">PARK SENSOR</span>
+            <div class="sensor-leds">
+                <div class="led" id="led-1"></div>
+                <div class="led" id="led-2"></div>
+                <div class="led" id="led-3"></div>
+                <div class="led" id="led-4"></div>
+                <div class="led" id="led-5"></div>
+            </div>
+            <span id="sensor-dist">-- m</span>
+        </div>
+
+        <!-- Bottom Right Speedometer & Gear -->
+        <div class="dashboard-cluster">
+            <div class="gear-selector">
+                <button class="gear-btn active" data-gear="D">D</button>
+                <button class="gear-btn" data-gear="R">R</button>
+                <button class="gear-btn" data-gear="P">P</button>
+            </div>
+            <div class="speedo-box">
+                <div class="speed-val" id="hud-speed">0</div>
+                <div class="speed-unit">KM/H</div>
+            </div>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div id="touch-controls" class="touch-controls">
+            <div class="touch-left">
+                <div id="steering-wheel" class="steering-wheel">
+                    <div class="wheel-spoke-h"></div>
+                    <div class="wheel-spoke-v"></div>
+                    <div class="wheel-center"></div>
+                </div>
+            </div>
+            <div class="touch-right">
+                <button id="touch-handbrake" class="pedal-btn handbrake-btn">🅿️</button>
+                <button id="touch-brake" class="pedal-btn brake-btn">BRAKE</button>
+                <button id="touch-gas" class="pedal-btn gas-btn">GAS</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pause-menu" class="modal-overlay hidden">
+        <div class="modal-box pause-box">
+            <h2 data-i18n="paused">GAME PAUSED</h2>
+            <div class="pause-buttons">
+                <button id="btn-resume" class="btn-primary" data-i18n="resume">RESUME</button>
+                <button id="btn-restart-mission" class="btn-secondary" data-i18n="restart">RESTART MISSION</button>
+                <button id="btn-quit-menu" class="btn-danger" data-i18n="main_menu">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Complete / Failed Result Modal -->
+    <div id="result-modal" class="modal-overlay hidden">
+        <div class="modal-box result-box">
+            <h2 id="result-title">MISSION COMPLETE!</h2>
+            <div class="stars-display" id="result-stars">⭐⭐⭐</div>
+            <div class="result-details" id="result-details">
+                <p>Base Reward: <span>+$500</span></p>
+                <p>Precision Bonus: <span>+$150</span></p>
+                <p>XP Earned: <span>+120 XP</span></p>
+            </div>
+            <div class="pause-buttons">
+                <button id="btn-next-mission" class="btn-primary" data-i18n="next_mission">NEXT MISSION</button>
+                <button id="btn-retry-mission" class="btn-secondary" data-i18n="retry">RETRY</button>
+                <button id="btn-result-menu" class="btn-secondary" data-i18n="main_menu">MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
